@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Database with High-Volume Optimizations
+  postgres:
+    image: postgres:16-alpine
+    container_name: upi2_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: upi2
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d upi2"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Python ML & Graph Optimization Microservice (FastAPI)
+  ml-service:
+    build:
+      context: ./python_service
+      dockerfile: Dockerfile
+    container_name: upi2_ml_service
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # 3. Next.js Frontend & API Gateway
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: upi2_web
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@postgres:5432/upi2
+      - NEXT_PUBLIC_DATABASE_URL=postgresql://postgres:postgrespassword@postgres:5432/upi2
+      - DATABASE_SSL=false
+      - ML_SERVICE_URL=http://ml-service:8000
+      - NEXT_PUBLIC_ML_SERVICE_URL=http://localhost:8000
+      - NEXT_PUBLIC_SALT=upi2_super_secure_salt_key_2026
+      - JWT_SECRET=upi2_jwt_secret_key_prod_development_987654321
+      - NODE_ENV=production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+
+volumes:
+  pgdata:
