@@ -1,6 +1,8 @@
-import { Pool } from 'pg';
+import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
+
+const Pool = pg.Pool || pg;
 
 // Get database configuration
 const connectionString =

@@ -36,6 +36,11 @@ const NavBar = () => {
       link: "Notifications",
       url: "/notifications",
     },
+    {
+      id: 7,
+      link: "Status",
+      url: "/status",
+    },
   ];
 
   return (

@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { createAuthToken, verifyToken, generateToken } from '../src/lib/jwt.js';
 import { atmEvents, broadcastAtmUpdate } from '../src/lib/events.js';
 import { generateReceiptVerificationHash, generateUpiQrCodeUrl } from '../src/lib/receipt.js';
+import { getSystemHealthReport } from '../src/lib/status.js';
 
 describe('UPI 2.0 Authentication & Session Token Engine', () => {
   const testUser = { id: 101, username: 'tester_agent' };
@@ -268,4 +269,41 @@ describe('UPI 2.0 Cryptographic Receipt & QR Export Engine', () => {
     assert.ok(emptyQr.qrImageUrl.includes('api.qrserver.com'));
   });
 });
+
+describe('UPI 2.0 Telemetry & Live Architecture Status Engine', () => {
+  it('gathers a comprehensive system health report across all subsystems', async () => {
+    const report = await getSystemHealthReport();
+
+    assert.ok(report);
+    assert.ok(['OPERATIONAL', 'DEGRADED'].includes(report.status));
+    assert.ok(report.timestamp);
+    assert.equal(typeof report.totalLatencyMs, 'number');
+
+    // Platform inspection
+    assert.ok(report.platform);
+    assert.ok(report.platform.framework.includes('Next.js'));
+    assert.ok(report.platform.runtime.includes('Node.js'));
+    assert.equal(typeof report.platform.uptimeSeconds, 'number');
+
+    // Services inspection
+    assert.ok(report.services);
+    assert.ok(report.services.nextjs_api);
+    assert.equal(report.services.nextjs_api.status, 'HEALTHY');
+
+    // Database inspection
+    assert.ok(report.services.database);
+    assert.equal(report.services.database.status, 'HEALTHY');
+    assert.ok(report.services.database.provider);
+
+    // SSE Bus inspection
+    assert.ok(report.services.realtime_sse);
+    assert.equal(report.services.realtime_sse.status, 'HEALTHY');
+    assert.equal(typeof report.services.realtime_sse.activeListeners, 'number');
+
+    // Web3 Contracts inspection
+    assert.ok(report.services.web3_contracts);
+    assert.equal(report.services.web3_contracts.status, 'READY');
+  });
+});
+
 
