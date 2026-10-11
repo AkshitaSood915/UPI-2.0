@@ -12,6 +12,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAuthToken, verifyToken, generateToken } from '../src/lib/jwt.js';
 import { atmEvents, broadcastAtmUpdate } from '../src/lib/events.js';
+import { generateReceiptVerificationHash, generateUpiQrCodeUrl } from '../src/lib/receipt.js';
 
 describe('UPI 2.0 Authentication & Session Token Engine', () => {
   const testUser = { id: 101, username: 'tester_agent' };
@@ -217,3 +218,54 @@ describe('Transaction Idempotency & Duplicate Prevention Engine', () => {
     assert.equal(checkIsDuplicate(recentTx, diffReceiver), false);
   });
 });
+
+describe('UPI 2.0 Cryptographic Receipt & QR Export Engine', () => {
+  const sampleReceipt = {
+    id: 88821,
+    sender: 'alice@upi',
+    recipient: 'bob@upi',
+    amount: 1500,
+    mode: 'UPI',
+    timestamp: '2026-10-11T12:00:00.000Z',
+  };
+
+  it('generates immutable SHA3 cryptographic verification hashes', () => {
+    const verif1 = generateReceiptVerificationHash(sampleReceipt);
+    const verif2 = generateReceiptVerificationHash(sampleReceipt);
+
+    assert.equal(typeof verif1.hash, 'string');
+    assert.equal(verif1.hash.length, 64);
+    assert.equal(verif1.hash, verif2.hash, 'Hashes for identical receipt data must be deterministic');
+    assert.match(verif1.shortHash, /^UPI2-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/);
+  });
+
+  it('produces different cryptographic hashes when amount or recipient differs', () => {
+    const verifOriginal = generateReceiptVerificationHash(sampleReceipt);
+    const verifTampered = generateReceiptVerificationHash({
+      ...sampleReceipt,
+      amount: 1500.01,
+    });
+
+    assert.notEqual(verifOriginal.hash, verifTampered.hash);
+  });
+
+  it('generates valid UPI dynamic payment QR URI and QR image URL', () => {
+    const qrData = generateUpiQrCodeUrl(sampleReceipt);
+
+    assert.ok(qrData.upiUri.startsWith('upi://pay?'));
+    assert.ok(qrData.upiUri.includes('pa=bob%40upi'));
+    assert.ok(qrData.upiUri.includes('am=1500.00'));
+    assert.ok(qrData.qrImageUrl.includes('api.qrserver.com'));
+  });
+
+  it('handles edge case receipts with empty or undefined fields safely', () => {
+    const emptyReceiptVerif = generateReceiptVerificationHash({});
+    assert.ok(emptyReceiptVerif.hash);
+    assert.equal(emptyReceiptVerif.hash.length, 64);
+
+    const emptyQr = generateUpiQrCodeUrl({});
+    assert.ok(emptyQr.upiUri.startsWith('upi://pay?'));
+    assert.ok(emptyQr.qrImageUrl.includes('api.qrserver.com'));
+  });
+});
+

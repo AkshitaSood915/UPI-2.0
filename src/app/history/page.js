@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Navbar from '@/components/NavBar.jsx';
+import ReceiptModal from '@/components/ReceiptModal.jsx';
 import { useRouter } from 'next/navigation';
 
 const TransactionHistory = () => {
@@ -9,6 +10,8 @@ const TransactionHistory = () => {
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMode, setFilterMode] = useState("ALL");
+  const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
 
   const fetchTransactions = async () => {
     const username = localStorage.getItem("username");
@@ -148,6 +151,7 @@ const TransactionHistory = () => {
                   <th className="py-3 px-4">ML Risk Score</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Timestamp</th>
+                  <th className="py-3 px-4">Receipt</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-900 text-gray-300 font-sans">
@@ -199,6 +203,26 @@ const TransactionHistory = () => {
                       <td className="py-3 px-4 text-gray-400 text-[11px] whitespace-nowrap">
                         {new Date(tx.timestamp).toLocaleString()}
                       </td>
+                      <td className="py-3 px-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedReceipt({
+                              id: tx.id,
+                              sender: tx.sender_address,
+                              recipient: tx.recipient_address,
+                              amount: tx.amount,
+                              mode: tx.payment_mode || 'UPI',
+                              timestamp: new Date(tx.timestamp).toLocaleString(),
+                              status: tx.status,
+                            });
+                            setShowReceiptModal(true);
+                          }}
+                          className="px-2.5 py-1 bg-gray-900 hover:bg-gray-800 border border-gray-700 hover:border-gray-500 rounded text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition flex items-center gap-1 cursor-pointer whitespace-nowrap shadow-sm"
+                        >
+                          📄 PDF
+                        </button>
+                      </td>
                     </tr>
                   );
                 })}
@@ -207,6 +231,13 @@ const TransactionHistory = () => {
           </div>
         )}
       </div>
+
+      {/* Official Receipt & QR Export Modal */}
+      <ReceiptModal
+        receipt={selectedReceipt}
+        isOpen={showReceiptModal}
+        onClose={() => setShowReceiptModal(false)}
+      />
     </div>
   );
 };

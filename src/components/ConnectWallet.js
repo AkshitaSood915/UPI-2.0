@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 import Navbar from './NavBar.jsx';
+import ReceiptModal from './ReceiptModal.jsx';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -20,6 +21,7 @@ const HybridPaymentGateway = () => {
     d100: 1,
   });
   const [lastReceipt, setLastReceipt] = useState(null);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
 
   useEffect(() => {
     const defaultWallet = localStorage.getItem("default_wallet");
@@ -183,6 +185,7 @@ const HybridPaymentGateway = () => {
         amount: paymentAmount,
         mode: activeTab === 'ERUPEE' ? 'e₹ (Digital Rupee)' : activeTab,
         recipient: targetRecipient,
+        sender: accounts[0] || 'Primary Account',
         timestamp: new Date().toLocaleTimeString(),
         risk: data.fraud_analysis,
       });
@@ -474,19 +477,33 @@ const HybridPaymentGateway = () => {
                     toast.success("Order ID copied to clipboard!");
                   }
                 }}
-                className="flex-1 py-1.5 px-3 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded text-[11px] font-semibold text-gray-200 transition text-center cursor-pointer"
+                className="flex-1 py-1.5 px-2 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded text-[11px] font-semibold text-gray-200 transition text-center cursor-pointer"
               >
-                📋 Copy Order ID
+                📋 Copy ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowReceiptModal(true)}
+                className="flex-1 py-1.5 px-2 bg-indigo-600 hover:bg-indigo-500 rounded text-[11px] font-semibold text-white transition text-center cursor-pointer shadow flex items-center justify-center gap-1"
+              >
+                📥 PDF Receipt
               </button>
               <a
                 href="/history"
-                className="flex-1 py-1.5 px-3 bg-blue-600 hover:bg-blue-500 rounded text-[11px] font-semibold text-white transition text-center"
+                className="flex-1 py-1.5 px-2 bg-blue-600 hover:bg-blue-500 rounded text-[11px] font-semibold text-white transition text-center"
               >
-                📜 View in History
+                📜 History
               </a>
             </div>
           </div>
         )}
+
+        {/* Full Official Receipt Modal with Dynamic QR & Verification Badge */}
+        <ReceiptModal
+          receipt={lastReceipt}
+          isOpen={showReceiptModal}
+          onClose={() => setShowReceiptModal(false)}
+        />
       </div>
     </div>
   );
