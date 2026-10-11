@@ -34,7 +34,7 @@ const Home = () => {
             🌐 Introducing the new version of the UPI. Forget about traditional methods and revolutionize your world with us.
           </p>
 
-          <div className="z-10">
+          <div className="z-10 flex items-center gap-3">
             <button
               onClick={handleSignUpClick} // Use onClick for navigation
               className="group text-white w-fit px-6 py-3 my-2 flex items-center rounded-md bg-gradient-to-r from-cyan-500 to-blue-500 cursor-pointer"
@@ -43,6 +43,12 @@ const Home = () => {
               <span className="group-hover:rotate-90 duration-300">
                 <MdOutlineKeyboardArrowRight size={25} className="ml-1" />
               </span>
+            </button>
+            <button
+              onClick={() => router.push("/login")}
+              className="text-gray-300 hover:text-white px-6 py-3 my-2 rounded-md bg-gray-900/80 hover:bg-gray-800 border border-gray-700 cursor-pointer transition text-sm font-semibold"
+            >
+              Log In
             </button>
           </div>
         </div>

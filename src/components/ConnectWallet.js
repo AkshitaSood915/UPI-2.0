@@ -465,6 +465,26 @@ const HybridPaymentGateway = () => {
               <p><strong>Recipient:</strong> {lastReceipt.recipient}</p>
               <p><strong>Amount Settled:</strong> ₹{lastReceipt.amount}</p>
             </div>
+            <div className="flex gap-2 mt-3 pt-3 border-t border-gray-800">
+              <button
+                type="button"
+                onClick={() => {
+                  if (navigator?.clipboard) {
+                    navigator.clipboard.writeText(`TXN_${lastReceipt.id}`);
+                    toast.success("Order ID copied to clipboard!");
+                  }
+                }}
+                className="flex-1 py-1.5 px-3 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded text-[11px] font-semibold text-gray-200 transition text-center cursor-pointer"
+              >
+                📋 Copy Order ID
+              </button>
+              <a
+                href="/history"
+                className="flex-1 py-1.5 px-3 bg-blue-600 hover:bg-blue-500 rounded text-[11px] font-semibold text-white transition text-center"
+              >
+                📜 View in History
+              </a>
+            </div>
           </div>
         )}
       </div>
