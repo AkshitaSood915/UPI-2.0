@@ -77,13 +77,23 @@ graph TD
   - Repeated authentication failures
 - Achieves **ROC-AUC $\ge 0.98$**, outputting granular risk percentages and diagnostic explanation reasons.
 
-### 4. Anytime ATM P2P Cash-Out Lifecycle
+### 4. Anytime ATM P2P Cash-Out Lifecycle & Real-Time SSE
 - **Step 1**: Cash seeker requests ₹2,000 cash with GPS coordinates.
 - **Step 2**: Graph optimizer ranks nearby providers by cash reserve and distance.
 - **Step 3**: Selected provider accepts request via their Provider Dashboard.
-- **Step 4**: Seeker confirms payment (UPI / e₹) to escrow lock.
-- **Step 5**: Physical cash handover verified via secret 4-digit PIN confirmation.
-- **Step 6**: Instant atomic settlement and immutable audit logging.
+- **Step 4**: Real-time **Server-Sent Events (SSE)** instantly push state updates to seeker & lender without network polling.
+- **Step 5**: Seeker confirms payment (UPI / e₹) to escrow lock.
+- **Step 6**: Physical cash handover verified via secret 4-digit PIN confirmation.
+- **Step 7**: Instant atomic settlement and immutable audit logging.
+
+### 5. Cryptographic PDF Receipt & Dynamic UPI QR Code Engine
+- Immutably signs every settled payment with SHA3 cryptographic hashes.
+- Embeds verifiable NPCI-compliant dynamic UPI QR codes for mobile scanning.
+- Generates official printable A4 vector tax & payment invoices for physical record-keeping.
+
+### 6. Live Architecture Telemetry & Health Dashboard (`/status`)
+- Real-time heartbeat monitoring for Next.js Edge API, PostgreSQL/Resilient Store, Python FastAPI, and SSE Event Stream.
+- Visual architecture topology viewer showing multi-tier request flow.
 
 ---
 
@@ -153,7 +163,16 @@ npm run dev
 # App will run at http://localhost:3000
 ```
 
-### 5. Run Benchmarks
+### 5. Run Automated Tests
+```bash
+# 1. Run Node.js Platform Unit Tests (17 tests: Auth, SSE, Receipts, Idempotency, Status):
+npm test
+
+# 2. Run Python Microservice Unit Tests (6 tests: NetworkX Graph, Random Forest ML):
+npm run test:python
+```
+
+### 6. Run Benchmarks
 ```bash
 # 1. Test Graph Optimization 30%+ Discovery Improvement:
 curl http://127.0.0.1:8000/api/v1/optimize/benchmark
