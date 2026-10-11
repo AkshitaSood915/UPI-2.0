@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import NavBar from '../../components/NavBar.jsx';
+import { useRouter } from 'next/navigation';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -30,16 +31,23 @@ const ReceiverPage = () => {
   const [paymentMode, setPaymentMode] = useState('UPI'); // 'UPI' or 'E_RUPEE'
   const [selectedProvider, setSelectedProvider] = useState(null);
   const [error, setError] = useState('');
+  const router = useRouter();
 
-  // Fetch username on mount
+  // Verify authentication and fetch username on mount
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.info("Please log in to access the Anytime ATM service.", { toastId: "auth-receiver" });
+      router.push("/login");
+      return;
+    }
     const storedUsername = localStorage.getItem("username");
     if (storedUsername) {
       const cleanUser = storedUsername.replace(/^"(.*)"$/, '$1').trim();
       setUsername(cleanUser);
       setReceiverUpiId(cleanUser);
     }
-  }, []);
+  }, [router]);
 
   // Fetch location using browser geolocation with sensible fallback
   const getLocation = () => {

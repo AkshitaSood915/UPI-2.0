@@ -1,7 +1,8 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import NavBar from '../../components/NavBar.jsx';
+import { useRouter } from 'next/navigation';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -28,15 +29,22 @@ const LenderPage = () => {
   const [activeRequest, setActiveRequest] = useState(null);
   const [handoverOtp, setHandoverOtp] = useState('');
   const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const router = useRouter();
 
-  // Initialize UPI ID from localStorage
+  // Verify authentication and initialize UPI ID from localStorage
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.info("Please log in to access the Anytime ATM Provider service.", { toastId: "auth-lender" });
+      router.push("/login");
+      return;
+    }
     const stored = localStorage.getItem("username");
     if (stored) {
       const cleanUser = stored.replace(/^"(.*)"$/, '$1').trim();
       setUpiId(cleanUser);
     }
-  }, []);
+  }, [router]);
 
   // Fetch provider's GPS location
   const getLocation = () => {
@@ -96,7 +104,7 @@ const LenderPage = () => {
   };
 
   // Poll for incoming and active ATM requests
-  const fetchIncomingRequests = async () => {
+  const fetchIncomingRequests = useCallback(async () => {
     try {
       const res = await fetch('/api/atm');
       if (res.ok) {
@@ -113,13 +121,13 @@ const LenderPage = () => {
     } catch (e) {
       console.error('Error fetching ATM requests:', e);
     }
-  };
+  }, [upiId]);
 
   useEffect(() => {
     fetchIncomingRequests();
     const interval = setInterval(fetchIncomingRequests, 4000);
     return () => clearInterval(interval);
-  }, [upiId]);
+  }, [fetchIncomingRequests]);
 
   // Provider accepts a cash request
   const handleAcceptRequest = async (requestId) => {

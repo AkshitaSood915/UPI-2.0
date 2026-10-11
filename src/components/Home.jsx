@@ -10,7 +10,7 @@ const Home = () => {
   const router = useRouter(); // Initialize useRouter
 
   const handleSignUpClick = () => {
-    router.push("signup"); // Programmatically navigate to #signup section
+    router.push("/signup");
   };
 
   return (

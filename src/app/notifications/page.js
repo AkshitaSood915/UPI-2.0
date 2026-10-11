@@ -1,13 +1,21 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import Navbar from '../../components/NavBar.jsx';
+import { useRouter } from 'next/navigation';
 const Navigation = () => {
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [userDetails, setUserDetails] = useState([]);
   const [username, setUsername] = useState('');
+  const router = useRouter();
 
   useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+
     const stored = typeof window !== 'undefined' ? localStorage.getItem('username') : '';
     if (stored) setUsername(stored.replace(/^"(.*)"$/, '$1').trim());
 
@@ -27,7 +35,7 @@ const Navigation = () => {
     };
 
     fetchNotifications();
-  }, []);
+  }, [router]);
 
   const parseWallets = (walletString) => {
     try {

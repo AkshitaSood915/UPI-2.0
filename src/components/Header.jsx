@@ -25,6 +25,9 @@ export default function Header() {
 
     const handleSignOut = () => {
         localStorage.removeItem("token");
+        localStorage.removeItem("username");
+        localStorage.removeItem("wallet");
+        localStorage.removeItem("default_wallet");
         setIsAuthenticated(false);
         router.push("/login");
     };
