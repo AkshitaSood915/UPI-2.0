@@ -90,7 +90,7 @@ const menuGroups = [
             />
           </svg>
         ),
-        label: "Recieve",
+        label: "Receive",
         route: "/receiver",
       },
       {
@@ -182,6 +182,29 @@ const menuGroups = [
         ),
         label: "Transaction History",
         route: "/history",
+      },
+      {
+        icon: (
+          <svg
+            className="fill-current"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 2C10.3431 2 9 3.34315 9 5V5.2898C6.67107 6.17705 5 8.39702 5 11V16L3.70711 17.2929C3.07714 17.9229 3.52331 19 4.41421 19H19.5858C20.4767 19 20.9229 17.9229 20.2929 17.2929L19 16V11C19 8.39702 17.3289 6.17705 15 5.2898V5C15 3.34315 13.6569 2 12 2Z"
+              fill=""
+            />
+            <path
+              d="M10 20C10 21.1046 10.8954 22 12 22C13.1046 22 14 21.1046 14 20H10Z"
+              fill=""
+            />
+          </svg>
+        ),
+        label: "Notifications",
+        route: "/notifications",
       }
     ],
   },

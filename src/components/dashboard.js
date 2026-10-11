@@ -3,9 +3,8 @@ import DefaultLayout from "@/components/DefaultLayout";
 import React from "react";
 
 export const metadata = {
-  title:
-    "Next.js E-commerce Dashboard Page | NextAdmin - Next.js Dashboard Kit",
-  description: "This is Next.js Home page for NextAdmin Dashboard Kit",
+  title: "Dashboard | UPI 2.0 - Hybrid Payment & Anytime ATM",
+  description: "Next-Generation Hybrid Payment Platform and P2P Anytime ATM Logistics Dashboard",
 };
 
 export default function Dashboard() {
