@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation"; // Corrected import
+import Link from "next/link";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { verifyToken, verifyTokenLogin } from "@/lib/jwt";
@@ -206,53 +207,62 @@ const Profile = () => {
             title: "Pay Money",
             description: "Pay Money from your account",
             // staticImg: "https://i.ibb.co/pX4d1LS/Screenshot-2024-10-18-181917-removebg-preview.png",
-            gifSrc: "https://media.tenor.com/lE5QV8hqwNsAAAAi/bunny.gif"
+            gifSrc: "https://media.tenor.com/lE5QV8hqwNsAAAAi/bunny.gif",
+            link: "/pay"
           },
           {
             title: "Receive money",
             description: "Receive money from other users",
             // staticImg: "https://via.placeholder.com/150",
-            gifSrc: "https://media.tenor.com/T9nttMn6GZQAAAAi/wheres-my-money-where-is-my-money.gif"
+            gifSrc: "https://media.tenor.com/T9nttMn6GZQAAAAi/wheres-my-money-where-is-my-money.gif",
+            link: "/receiver"
           },
           {
             title: "Exchange with Cash",
             description: "Get cash and pay online later",
             // staticImg: "https://i.ibb.co/ZKMJJTk/Screenshot-2024-10-18-182256.png",
-            gifSrc: "https://media.tenor.com/RN44UiLCcsYAAAAi/dollar-dollars.gif"
+            gifSrc: "https://media.tenor.com/RN44UiLCcsYAAAAi/dollar-dollars.gif",
+            link: "/lender"
           },
           {
             title: "History",
             description: "Details of your past transactions",
             // staticImg: "https://i.ibb.co/4s4s29n/Screenshot-2024-10-18-183025.png",
-            gifSrc: "https://media.tenor.com/OZRgS-hByvEAAAAi/weve-made-history-stan-marsh.gif"
+            gifSrc: "https://media.tenor.com/OZRgS-hByvEAAAAi/weve-made-history-stan-marsh.gif",
+            link: "/history"
           }
           
         ].map((box, index) => (
-          <div 
-  key={index} 
-  className={`flex items-center justify-between p-6 sm:p-8 md:p-10 lg:p-12 border border-gray-300 rounded-lg bg-[#0d1b2a] shadow-md transition-shadow duration-300 ${hoveredIndex === index ? 'shadow-lg' : ''}`} 
-  onMouseEnter={() => setHoveredIndex(index)} 
-  onMouseLeave={() => setHoveredIndex(null)}
-  style={hoveredIndex === index ? styles.glowEffect : {}}
->
-            <div className="flex flex-col text-left flex-grow">
-              <h2 className="text-2xl font-semibold mb-6 text-white">{box.title}</h2>
-              <p className="text-lg text-gray-700">{box.description}</p>
+          <Link
+            key={index}
+            href={box.link}
+            className="block cursor-pointer focus:outline-none"
+          >
+            <div 
+              className={`flex items-center justify-between p-6 sm:p-8 md:p-10 lg:p-12 border border-gray-300 rounded-lg bg-[#0d1b2a] shadow-md transition-shadow duration-300 ${hoveredIndex === index ? 'shadow-lg' : ''}`} 
+              onMouseEnter={() => setHoveredIndex(index)} 
+              onMouseLeave={() => setHoveredIndex(null)}
+              style={hoveredIndex === index ? styles.glowEffect : {}}
+            >
+              <div className="flex flex-col text-left flex-grow">
+                <h2 className="text-2xl font-semibold mb-6 text-white">{box.title}</h2>
+                <p className="text-lg text-gray-700">{box.description}</p>
+              </div>
+              <div className="gif-container relative w-24 h-24 ml-4"> {/* Increased size */}
+                <img 
+                  src={box.gifSrc} 
+                  alt="GIF" 
+                  // alt="Static Image" 
+                  className={`gif  absolute grayscale top-0 left-0 w-full h-full ${hoveredIndex === index ? 'opacity-0' : 'opacity-100'}`} 
+                />
+                <img 
+                  src={box.gifSrc} 
+                  alt="GIF" 
+                  className={`gif absolute  top-0 left-0 w-full h-full ${hoveredIndex === index ? 'opacity-100' : 'opacity-0'}`} 
+                />
+              </div>
             </div>
-            <div className="gif-container relative w-24 h-24 ml-4"> {/* Increased size */}
-              <img 
-                src={box.gifSrc} 
-                alt="GIF" 
-                // alt="Static Image" 
-                className={`gif  absolute grayscale top-0 left-0 w-full h-full ${hoveredIndex === index ? 'opacity-0' : 'opacity-100'}`} 
-              />
-              <img 
-                src={box.gifSrc} 
-                alt="GIF" 
-                className={`gif absolute  top-0 left-0 w-full h-full ${hoveredIndex === index ? 'opacity-100' : 'opacity-0'}`} 
-              />
-            </div>
-          </div>
+          </Link>
         ))}
       </div>
       </div>
