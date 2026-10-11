@@ -44,7 +44,7 @@ const NavBar = () => {
         <img 
           className="w-[7rem]  m-4 mt-10 " 
           alt="logo" 
-          src="https://i.ibb.co/NrrKF9j/image-removebg-preview.png"
+          src="/images/logo.png"
         />
       </div>
 

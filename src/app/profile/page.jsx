@@ -206,29 +206,25 @@ const Profile = () => {
           {
             title: "Pay Money",
             description: "Pay Money from your account",
-            // staticImg: "https://i.ibb.co/pX4d1LS/Screenshot-2024-10-18-181917-removebg-preview.png",
-            gifSrc: "https://media.tenor.com/lE5QV8hqwNsAAAAi/bunny.gif",
+            gifSrc: "/images/bunny.gif",
             link: "/pay"
           },
           {
             title: "Receive money",
             description: "Receive money from other users",
-            // staticImg: "https://via.placeholder.com/150",
-            gifSrc: "https://media.tenor.com/T9nttMn6GZQAAAAi/wheres-my-money-where-is-my-money.gif",
+            gifSrc: "/images/receive.gif",
             link: "/receiver"
           },
           {
             title: "Exchange with Cash",
             description: "Get cash and pay online later",
-            // staticImg: "https://i.ibb.co/ZKMJJTk/Screenshot-2024-10-18-182256.png",
-            gifSrc: "https://media.tenor.com/RN44UiLCcsYAAAAi/dollar-dollars.gif",
+            gifSrc: "/images/cash.gif",
             link: "/lender"
           },
           {
             title: "History",
             description: "Details of your past transactions",
-            // staticImg: "https://i.ibb.co/4s4s29n/Screenshot-2024-10-18-183025.png",
-            gifSrc: "https://media.tenor.com/OZRgS-hByvEAAAAi/weve-made-history-stan-marsh.gif",
+            gifSrc: "/images/history.gif",
             link: "/history"
           }
           

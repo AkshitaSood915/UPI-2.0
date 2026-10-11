@@ -36,7 +36,7 @@ export default function Header() {
                 <img 
           className="w-[5rem]  m-4 mt-10 " 
           alt="logo" 
-          src="https://i.ibb.co/NrrKF9j/image-removebg-preview.png"
+          src="/images/logo.png"
         />
                     <button
                         className="px-3 py-1 pb-4 ml-auto text-black outline-none dark:text-gray-300 md:hidden"
