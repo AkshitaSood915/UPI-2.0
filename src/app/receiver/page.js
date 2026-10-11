@@ -75,11 +75,36 @@ const ReceiverPage = () => {
     }
   };
 
-  // Poll for request status changes (e.g. provider acceptance, completion)
+  // Real-time SSE listener with fallback for request status changes
   useEffect(() => {
     if (!activeRequest || activeRequest.status === 'COMPLETED') return;
 
-    const interval = setInterval(async () => {
+    let eventSource = null;
+    try {
+      eventSource = new EventSource(`/api/atm/stream?upiId=${encodeURIComponent(receiverUpiId)}`);
+
+      eventSource.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload?.data && Number(payload.data.id) === Number(activeRequest.id)) {
+            const current = payload.data;
+            if (current.status !== activeRequest.status) {
+              setActiveRequest(current);
+              if (current.status === 'ACCEPTED') {
+                toast.success(`Provider ${current.provider_upi} accepted your ₹${current.amount} cash request!`);
+              } else if (current.status === 'COMPLETED') {
+                toast.success("Cash handover verified! Transaction completed.");
+              }
+            }
+          }
+        } catch (parseErr) {}
+      };
+    } catch (e) {
+      console.warn("SSE initialization fallback:", e);
+    }
+
+    // Fallback sync every 15s in case connection drops
+    const fallbackInterval = setInterval(async () => {
       try {
         const res = await fetch(`/api/atm?seekerUpi=${encodeURIComponent(receiverUpiId)}`);
         if (res.ok) {
@@ -99,9 +124,12 @@ const ReceiverPage = () => {
       } catch (e) {
         console.error("Polling error:", e);
       }
-    }, 3000);
+    }, 15000);
 
-    return () => clearInterval(interval);
+    return () => {
+      if (eventSource) eventSource.close();
+      clearInterval(fallbackInterval);
+    };
   }, [activeRequest, receiverUpiId]);
 
   // Submit cash-out request

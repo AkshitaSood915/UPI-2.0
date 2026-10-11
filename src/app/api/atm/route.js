@@ -8,6 +8,7 @@ import {
   findNearbyLocations,
   upsertLocation,
 } from '../../../lib/db';
+import { broadcastAtmUpdate } from '../../../lib/events';
 
 export async function GET(req) {
   try {
@@ -84,6 +85,8 @@ export async function POST(req) {
         atmReq.id
       );
 
+      broadcastAtmUpdate('ATM_CREATED', atmReq);
+
       return NextResponse.json(
         {
           message: 'Anytime ATM request created successfully.',
@@ -131,6 +134,8 @@ export async function POST(req) {
         requestId
       );
 
+      broadcastAtmUpdate('ATM_ACCEPTED', updated);
+
       return NextResponse.json({ message: 'Request accepted.', request: updated }, { status: 200 });
     }
 
@@ -142,6 +147,8 @@ export async function POST(req) {
       const updated = await updateAtmRequest(requestId, {
         status: 'REJECTED',
       });
+
+      broadcastAtmUpdate('ATM_REJECTED', updated);
 
       return NextResponse.json({ message: 'Request rejected.', request: updated }, { status: 200 });
     }
@@ -169,6 +176,8 @@ export async function POST(req) {
           requestId
         );
       }
+
+      broadcastAtmUpdate('PAYMENT_CONFIRMED', updated);
 
       return NextResponse.json({ message: 'Payment confirmed. Handover cash.', request: updated }, { status: 200 });
     }
@@ -215,6 +224,8 @@ export async function POST(req) {
         'ATM_COMPLETED',
         requestId
       );
+
+      broadcastAtmUpdate('ATM_COMPLETED', updated);
 
       return NextResponse.json({
         message: 'Cash handover verified successfully. Transaction completed!',

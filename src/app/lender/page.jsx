@@ -123,11 +123,32 @@ const LenderPage = () => {
     }
   }, [upiId]);
 
+  // Real-time SSE listener with fallback for incoming ATM orders
   useEffect(() => {
     fetchIncomingRequests();
-    const interval = setInterval(fetchIncomingRequests, 4000);
-    return () => clearInterval(interval);
-  }, [fetchIncomingRequests]);
+
+    let eventSource = null;
+    try {
+      eventSource = new EventSource(`/api/atm/stream?upiId=${encodeURIComponent(upiId)}`);
+      eventSource.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload?.type) {
+            // Instantly refresh list when a new request is created or status changes
+            fetchIncomingRequests();
+          }
+        } catch (e) {}
+      };
+    } catch (err) {
+      console.warn("Lender SSE fallback:", err);
+    }
+
+    const interval = setInterval(fetchIncomingRequests, 15000);
+    return () => {
+      if (eventSource) eventSource.close();
+      clearInterval(interval);
+    };
+  }, [fetchIncomingRequests, upiId]);
 
   // Provider accepts a cash request
   const handleAcceptRequest = async (requestId) => {
