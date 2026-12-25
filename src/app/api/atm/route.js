@@ -233,6 +233,45 @@ export async function POST(req) {
       }, { status: 200 });
     }
 
+    if (action === 'dispute') {
+      const { requestId, reason = 'Handover issue reported', reportedBy = 'user' } = body;
+      if (!requestId) {
+        return NextResponse.json({ message: 'Request ID is required.' }, { status: 400 });
+      }
+      const existingList = await getAtmRequests({ id: requestId });
+      const existing = existingList[0];
+      if (!existing) {
+        return NextResponse.json({ message: 'Request not found.' }, { status: 404 });
+      }
+      const updated = await updateAtmRequest(requestId, { status: 'DISPUTED' });
+      await addNotification(
+        existing.seeker_upi,
+        `Dispute opened on ATM request #${requestId} by ${reportedBy}: ${reason}`,
+        'WARNING',
+        requestId
+      );
+      if (existing.provider_upi) {
+        await addNotification(
+          existing.provider_upi,
+          `Dispute opened on ATM request #${requestId} by ${reportedBy}: ${reason}`,
+          'WARNING',
+          requestId
+        );
+      }
+      emitAtmUpdate('ATM_DISPUTED', updated);
+      return NextResponse.json({ message: 'Dispute recorded.', request: updated }, { status: 200 });
+    }
+
+    if (action === 'expire') {
+      const { requestId } = body;
+      if (!requestId) {
+        return NextResponse.json({ message: 'Request ID is required.' }, { status: 400 });
+      }
+      const updated = await updateAtmRequest(requestId, { status: 'EXPIRED' });
+      emitAtmUpdate('ATM_EXPIRED', updated);
+      return NextResponse.json({ message: 'Request marked as expired.', request: updated }, { status: 200 });
+    }
+
     return NextResponse.json({ message: 'Invalid action provided.' }, { status: 400 });
   } catch (error) {
     console.error('Error in POST /api/atm:', error);
