@@ -124,6 +124,88 @@ const HybridPaymentGateway = () => {
   };
 
   // Process Unified Transaction
+  const handleRazorpayPayment = async () => {
+    const targetRecipient = recipient || upiId || 'merchant@upi';
+    const paymentAmount = activeTab === 'ERUPEE' ? totalERupee : Number(amount);
+
+    if (!paymentAmount || paymentAmount <= 0) {
+      toast.error("Please enter a valid amount.");
+      return;
+    }
+
+    setLoading(true);
+    const sender = localStorage.getItem("username") || accounts[0] || "payer@upi";
+
+    try {
+      const orderRes = await fetch('/api/razorpay/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: paymentAmount, currency: 'INR' }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) {
+        toast.error(orderData.error || "Failed to create Razorpay order");
+        setLoading(false);
+        return;
+      }
+
+      const verifyPayment = async (payload) => {
+        const vRes = await fetch('/api/razorpay/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...payload,
+            senderAddress: sender,
+            recipientAddress: targetRecipient,
+            amount: paymentAmount,
+            mode: orderData.mode,
+          }),
+        });
+        const vData = await vRes.json();
+        if (vRes.ok && vData.verified) {
+          toast.success(`Razorpay Payment Verified! ID: ${vData.paymentId}`);
+        } else {
+          toast.error(vData.error || "Payment verification failed");
+        }
+        setLoading(false);
+      };
+
+      if (orderData.mode === 'sandbox') {
+        await verifyPayment({
+          razorpay_order_id: orderData.order.id,
+          razorpay_payment_id: `pay_sandbox_${Date.now()}`,
+          razorpay_signature: 'sandbox_sig',
+        });
+        return;
+      }
+
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.body.appendChild(script);
+        });
+      }
+
+      const rzp = new window.Razorpay({
+        key: orderData.keyId,
+        amount: orderData.order.amount,
+        currency: orderData.order.currency,
+        name: 'UPI 2.0',
+        description: `Payment to ${targetRecipient}`,
+        order_id: orderData.order.id,
+        handler: (response) => verifyPayment(response),
+        modal: { ondismiss: () => setLoading(false) },
+      });
+      rzp.open();
+    } catch (err) {
+      toast.error(err.message || "Razorpay checkout failed");
+      setLoading(false);
+    }
+  };
+
   const handlePayment = async () => {
     const targetRecipient = recipient || upiId;
     const paymentAmount = activeTab === 'ERUPEE' ? totalERupee : Number(amount);
@@ -454,6 +536,16 @@ const HybridPaymentGateway = () => {
         >
           {loading ? 'Processing Transaction...' : `Confirm & Pay ₹${activeTab === 'ERUPEE' ? totalERupee : (amount || '0')}`}
         </button>
+
+        {activeTab === 'UPI' && (
+          <button
+            onClick={handleRazorpayPayment}
+            disabled={loading}
+            className="w-full py-3 mt-3 font-semibold text-sm rounded-xl border border-blue-500/40 bg-blue-950/40 hover:bg-blue-900/50 text-blue-300 transition"
+          >
+            Pay via Razorpay (UPI / Card / Netbanking)
+          </button>
+        )}
 
         {/* Transaction Success Receipt Modal */}
         {lastReceipt && (
