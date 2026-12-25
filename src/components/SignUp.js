@@ -3,6 +3,7 @@ import React, { useState ,useEffect } from "react";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import Navbar from './NavBar.jsx';
 
 // Custom hook for managing localStorage
@@ -441,6 +442,15 @@ const Signup = () => {
           Sign Up
         </button>
       </form>
+      <div className="mt-4">
+        <button
+          type="button"
+          onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+          className="w-full px-4 py-2 font-semibold rounded-md border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 transition"
+        >
+          Continue with Google
+        </button>
+      </div>
     </div>
     </div>
   );

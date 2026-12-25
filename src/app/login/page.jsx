@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useRouter } from 'next/navigation';
+import { signIn } from 'next-auth/react';
 import Navbar from '../../components/NavBar.jsx'
 
 const Login = () => {
@@ -80,6 +81,15 @@ const Login = () => {
           Login
         </button>
       </form>
+      <div className="mt-4">
+        <button
+          type="button"
+          onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+          className="w-full px-6 py-2 font-semibold rounded-lg border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 flex items-center justify-center gap-2"
+        >
+          Continue with Google
+        </button>
+      </div>
     </div>
     </div>
   );
