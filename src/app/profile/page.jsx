@@ -40,6 +40,33 @@ const Profile = () => {
   const [wallets, setWallets] = useState([]);
   const [defaultWallet, setDefaultWallet] = useState("");
   const [addMoreWallets, setAddMoreWallets] = useState(false);
+  const [bankForm, setBankForm] = useState({ accountNumber: "", ifsc: "", bankName: "", holderName: "" });
+  const [bankStatus, setBankStatus] = useState({ loading: false, error: "", success: "" });
+
+  const handleLinkBank = async (e) => {
+    e.preventDefault();
+    setBankStatus({ loading: true, error: "", success: "" });
+    try {
+      const storedUser = localStorage.getItem("username") || localStorage.getItem("user") || "";
+      const cleanUser = storedUser.replace(/^"(.*)"$/, "$1").trim() || "demo_user";
+      const res = await fetch("/api/bank-accounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: cleanUser, ...bankForm }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBankStatus({ loading: false, error: data.error || "Failed to link bank account", success: "" });
+        return;
+      }
+      setWallets(data.wallets || []);
+      localStorage.setItem("wallet", JSON.stringify(data.wallets || []));
+      setBankForm({ accountNumber: "", ifsc: "", bankName: "", holderName: "" });
+      setBankStatus({ loading: false, error: "", success: "Bank account linked & verified!" });
+    } catch (err) {
+      setBankStatus({ loading: false, error: err.message || "Network error", success: "" });
+    }
+  };
   const [hoveredIndex, setHoveredIndex] = useState(null); // Added state for hovered index
   const [def, setDef] = useLocalStorage("default_wallet", "");
   const [defC, setDefC] = useLocalStorage("default_chain", "");
@@ -199,6 +226,54 @@ const Profile = () => {
             <p className="text-lg text-gray-700 text-center">Loading...</p>
           )}
         </div>
+      </div>
+
+      {/* Link Real Bank Account Section */}
+      <div className="max-w-xl mx-auto mt-6 p-6 bg-white rounded-lg shadow border border-gray-200">
+        <h3 className="text-lg font-semibold text-gray-800 mb-3">Link Bank Account (Account No. + IFSC)</h3>
+        <form onSubmit={handleLinkBank} className="space-y-3">
+          <input
+            type="text"
+            placeholder="Account Number (9-18 digits)"
+            value={bankForm.accountNumber}
+            onChange={(e) => setBankForm({ ...bankForm, accountNumber: e.target.value })}
+            required
+            className="w-full px-3 py-2 border rounded-md text-sm"
+          />
+          <input
+            type="text"
+            placeholder="IFSC Code (e.g. HDFC0001234)"
+            value={bankForm.ifsc}
+            onChange={(e) => setBankForm({ ...bankForm, ifsc: e.target.value.toUpperCase() })}
+            required
+            className="w-full px-3 py-2 border rounded-md text-sm uppercase"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              placeholder="Bank Name (optional)"
+              value={bankForm.bankName}
+              onChange={(e) => setBankForm({ ...bankForm, bankName: e.target.value })}
+              className="w-full px-3 py-2 border rounded-md text-sm"
+            />
+            <input
+              type="text"
+              placeholder="Account Holder Name (optional)"
+              value={bankForm.holderName}
+              onChange={(e) => setBankForm({ ...bankForm, holderName: e.target.value })}
+              className="w-full px-3 py-2 border rounded-md text-sm"
+            />
+          </div>
+          {bankStatus.error && <p className="text-sm text-red-600">{bankStatus.error}</p>}
+          {bankStatus.success && <p className="text-sm text-green-600">{bankStatus.success}</p>}
+          <button
+            type="submit"
+            disabled={bankStatus.loading}
+            className="w-full bg-[#2c2c2c] text-white px-4 py-2 rounded-md hover:bg-[#0d1b2a] disabled:opacity-50"
+          >
+            {bankStatus.loading ? "Verifying..." : "Link & Verify Bank Account"}
+          </button>
+        </form>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-6 mt-6 border-t  border-gray-300"  >
         {[

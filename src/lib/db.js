@@ -349,6 +349,32 @@ export async function setDefaultWallet(email, defaultWallet) {
   return { email, defaultWallet };
 }
 
+// Update user wallets JSON (used for linking bank accounts / wallets)
+export async function updateUserWallets(username, wallets) {
+  await ensureAllTables();
+  const cleanUsername = String(username).replace(/^"(.*)"$/, '$1').trim();
+  const serialized = typeof wallets === 'string' ? wallets : JSON.stringify(wallets);
+
+  if (pgAvailable) {
+    try {
+      const query = 'UPDATE users SET wallets = $1 WHERE username = $2 RETURNING username, wallets;';
+      const res = await pool.query(query, [serialized, cleanUsername]);
+      if (res.rows[0]) return res.rows[0];
+    } catch (err) {
+      console.warn('PG updateUserWallets failed, updating local store:', err.message);
+    }
+  }
+
+  const store = readLocalStore();
+  const idx = store.users.findIndex(u => u.username.toLowerCase() === cleanUsername.toLowerCase());
+  if (idx >= 0) {
+    store.users[idx].wallets = serialized;
+    writeLocalStore(store);
+    return { username: store.users[idx].username, wallets: serialized };
+  }
+  return null;
+}
+
 // Upsert location and provider data
 export async function upsertLocation(latitude, longitude, upiId, isProvider = false, availableCash = 0, reliabilityScore = 100) {
   await ensureAllTables();
