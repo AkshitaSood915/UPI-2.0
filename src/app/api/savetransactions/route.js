@@ -1,8 +1,18 @@
 import { NextResponse } from 'next/server';
 import { saveTransactionRecord, addNotification, getTransactionsByAccounts } from '../../../lib/db';
+import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 
 export async function POST(req) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`tx:${ip}`, 30, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { message: 'Rate limit exceeded. Please wait before submitting another transaction.' },
+        { status: 429 }
+      );
+    }
+
     const {
       senderAddress,
       recipientAddress,

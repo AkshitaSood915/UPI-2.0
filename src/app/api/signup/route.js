@@ -1,10 +1,17 @@
 import { NextResponse } from 'next/server';
 import { createUser, findUserByEmail, findUserByUsername } from '../../../lib/db';
 import { createAuthToken } from '../../../lib/jwt';
+import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 import bcrypt from 'bcryptjs';
 
 export async function POST(req) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`signup:${ip}`, 10, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json({ error: 'Too many signup attempts. Please try again shortly.' }, { status: 429 });
+    }
+
     const { username, email, mobile, wallets, location, lendMoney, password } = await req.json();
 
     if (!username || !email || !mobile || !wallets || !location || lendMoney == null || !password) {

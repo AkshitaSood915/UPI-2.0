@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUserByEmailWithWallets } from "../../../lib/db";
 import { createAuthToken } from "../../../lib/jwt";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
@@ -10,6 +11,15 @@ const legacyHashPassword = (password) => {
 
 export async function POST(req) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`login:${ip}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Please try again shortly." },
+        { status: 429 }
+      );
+    }
+
     const { email, password } = await req.json();
 
     if (!email || !password) {
@@ -51,7 +61,7 @@ export async function POST(req) {
     // Generate secure token
     const token = createAuthToken(user.username);
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         token,
         username: user.username,
@@ -60,6 +70,14 @@ export async function POST(req) {
       },
       { status: 200 }
     );
+    response.cookies.set("upi2_auth", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return response;
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(
